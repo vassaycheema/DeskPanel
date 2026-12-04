@@ -1,0 +1,39 @@
+name: Build Desk Panel app
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build the app
+        run: gradle assembleDebug --no-daemon
+
+      - name: Name the file
+        run: cp app/build/outputs/apk/debug/app-debug.apk DeskPanel.apk
+
+      - name: Publish it as a release you can download on your phone
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.${{ github.run_number }}" DeskPanel.apk \
+            --title "Desk Panel v1.${{ github.run_number }}" \
+            --notes "Download DeskPanel.apk on your phone and install it."
